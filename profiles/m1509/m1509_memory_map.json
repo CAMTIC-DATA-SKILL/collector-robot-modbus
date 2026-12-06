@@ -20,6 +20,7 @@
     {"addr": "402", "type": "i16", "name": "tcp_z", "scale": 0.01},
     {"addr": "403", "type": "i16", "name": "tcp_rx", "scale": 0.01},
     {"addr": "404", "type": "i16", "name": "tcp_ry", "scale": 0.01},
-    {"addr": "405", "type": "i16", "name": "tcp_rz", "scale": 0.01}
+    {"addr": "405", "type": "i16", "name": "tcp_rz", "scale": 0.01},
+    {"addr": "0", "type": "i16", "name": "SuctionStatus", "scale": 1}
   ]
 }

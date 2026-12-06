@@ -9,6 +9,8 @@
 - scale / offset: 디코딩 값에 `값 × scale + offset` 을 적용한다. hex / bin 은 둘 다 적용하지 않는다.
 - fields: u16/i16 배열 포인트를 워드 인덱스로 잘라 절대 주소 포인트로 내린다. 그 배열 포인트는 샘플로 나가지 않는다.
 - literals: 레지스터가 아닌 시각 문자열과 상수.
+- unit: 포인트별 Modbus unit id(slave id). 없으면 연결 설정(MODBUS_TCP_DEVICE_ID)을 쓴다.
+  unit 이 다른 포인트는 같은 요청으로 묶이지 않는다. fields 로 내린 포인트는 원본 배열의 unit 을 이어받는다.
 - format: dec | hex | bin. hex / bin 은 scale 없이 원시 비트를 문자열로 낸다.
 - sockets: command 를 써 두면 남은 자리에 result 를 채워 주는 영역(HI6 S relay socket)의 배치.
   위치는 S relay block 번호로 적고 s_relay_base 로 Modbus 레지스터를 구한다.
@@ -122,6 +124,8 @@ class MemoryMapPoint(BaseModel):
     offset: float | None = None
     # None 이면 맵의 format 을 따른다
     format: ValueFormat | None = None
+    # Modbus unit id(slave id). None 이면 연결 설정(MODBUS_TCP_DEVICE_ID)을 따른다
+    unit: int | None = Field(default=None, ge=0, le=255)
 
     _register: int = PrivateAttr()
     _point_type: PointType = PrivateAttr()
@@ -382,6 +386,7 @@ class MemoryMapSettings(BaseModel):
                     scale=field.scale,
                     offset=field.offset,
                     format=field.format,
+                    unit=source.unit,
                 ))
             used.add(field.source)
         self.holding = [p for p in self.holding if p.name not in used] + extra[RegisterKind.HOLDING]
@@ -419,6 +424,8 @@ class ReadRequest(BaseModel):
     start: int
     count: int
     points: tuple[MemoryMapPoint, ...]
+    # None 이면 연결 설정의 unit id 로 읽는다
+    unit: int | None = None
 
     @property
     def end(self) -> int:

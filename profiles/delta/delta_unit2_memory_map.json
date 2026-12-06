@@ -1,0 +1,21 @@
+{
+  "word_endian": "le",
+  "max_gap": 8,
+  "max_read": 10,
+  "format": "dec",
+  "holding": [
+    {"addr": "152", "type": "i32", "name": "J13_Position", "unit": 2},
+    {"addr": "154", "type": "i32", "name": "J14_Position", "unit": 2},
+    {"addr": "156", "type": "i32", "name": "J15_Position", "unit": 2},
+    {"addr": "184", "type": "i32", "name": "J13_Speed", "scale": 0.1, "unit": 2},
+    {"addr": "186", "type": "i32", "name": "J14_Speed", "scale": 0.1, "unit": 2},
+    {"addr": "188", "type": "i32", "name": "J15_Speed", "scale": 0.1, "unit": 2},
+    {"addr": "216", "type": "i32", "name": "J13_Torque", "scale": 0.01, "unit": 2},
+    {"addr": "218", "type": "i32", "name": "J14_Torque", "scale": 0.01, "unit": 2},
+    {"addr": "220", "type": "i32", "name": "J15_Torque", "scale": 0.01, "unit": 2}
+  ],
+  "literals": [
+    {"name": "Timestamp", "from": "clock", "format": "%Y.%m.%d.%H:%M:%S"},
+    {"name": "Model", "from": "const", "value": "Delta_ASD-MS-0721-F"}
+  ]
+}

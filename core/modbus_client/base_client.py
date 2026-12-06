@@ -66,14 +66,16 @@ class BaseModbusClient(ABC):
             lambda: self.client.read_discrete_inputs(address, count=count, device_id=self.device_id)
         ).bits[:count]
 
-    def read_holding_registers(self, address: int, count: int = 1) -> list[int]:
+    def read_holding_registers(self, address: int, count: int = 1, device_id: int | None = None) -> list[int]:
+        unit = self.device_id if device_id is None else device_id
         return self._read(
-            lambda: self.client.read_holding_registers(address, count=count, device_id=self.device_id)
+            lambda: self.client.read_holding_registers(address, count=count, device_id=unit)
         ).registers
 
-    def read_input_registers(self, address: int, count: int = 1) -> list[int]:
+    def read_input_registers(self, address: int, count: int = 1, device_id: int | None = None) -> list[int]:
+        unit = self.device_id if device_id is None else device_id
         return self._read(
-            lambda: self.client.read_input_registers(address, count=count, device_id=self.device_id)
+            lambda: self.client.read_input_registers(address, count=count, device_id=unit)
         ).registers
 
     def write_coil(self, address: int, value: bool) -> None:

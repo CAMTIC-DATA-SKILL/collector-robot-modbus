@@ -166,7 +166,8 @@ class MemoryMap:
     def describe_plan(self) -> str:
         """실제로 나갈 읽기 요청과 소켓 배치. 장비 없이 설정을 확인할 때 쓴다."""
         lines = [
-            f"{r.kind.value} {r.start}~{r.end - 1} ({r.count} regs): {', '.join(p.name for p in r.points)}"
+            f"{r.kind.value}{'' if r.unit is None else f' unit {r.unit}'} {r.start}~{r.end - 1} ({r.count} regs): "
+            f"{', '.join(p.name for p in r.points)}"
             for r in self.plan
         ]
         lines += [
@@ -408,16 +409,23 @@ def _plan(kind: RegisterKind, points: Iterable[MemoryMapPoint], max_gap: int, ma
     requests: list[ReadRequest] = []
     group: list[MemoryMapPoint] = []
     start = end = 0
-    for p in sorted(points, key=lambda p: p.register):
-        if group and p.register - end <= max_gap and max(end, p.end) - start <= limit:
+
+    def flush() -> None:
+        requests.append(ReadRequest(
+            kind=kind, start=start, count=end - start, points=tuple(group), unit=group[0].unit,
+        ))
+
+    # unit 이 다르면 서로 다른 장비이므로 한 요청에 묶지 않는다 (unit 없음은 None 으로 한 묶음)
+    for p in sorted(points, key=lambda p: (p.unit is None, p.unit or 0, p.register)):
+        if group and p.unit == group[0].unit and p.register - end <= max_gap and max(end, p.end) - start <= limit:
             group.append(p)
             end = max(end, p.end)
             continue
         if group:
-            requests.append(ReadRequest(kind=kind, start=start, count=end - start, points=tuple(group)))
+            flush()
         group, start, end = [p], p.register, p.end
     if group:
-        requests.append(ReadRequest(kind=kind, start=start, count=end - start, points=tuple(group)))
+        flush()
     return requests
 
 
@@ -425,5 +433,5 @@ def _read_registers(client: BaseModbusClient, request: ReadRequest) -> list[int]
     read = _READERS[request.kind]
     registers: list[int] = []
     for start in range(request.start, request.end, MAX_READ_REGISTERS):
-        registers += read(client, start, min(MAX_READ_REGISTERS, request.end - start))
+        registers += read(client, start, min(MAX_READ_REGISTERS, request.end - start), device_id=request.unit)
     return registers

@@ -1,0 +1,13 @@
+{
+  "word_endian": "le",
+  "max_gap": 8,
+  "max_read": 10,
+  "format": "dec",
+  "holding": [
+    {"addr": "154", "type": "i32", "name": "J1_Torque", "scale": 1, "unit": 2}
+  ],
+  "literals": [
+    {"name": "Timestamp", "from": "clock", "format": "%Y.%m.%d.%H:%M:%S"},
+    {"name": "Model", "from": "const", "value": "Delta_ASD-MS-0721-F"}
+  ]
+}
